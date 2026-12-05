@@ -17,6 +17,21 @@ body {
  text-decoration: none;
 }
 
+body.home-page {
+ animation: home-page-fade-in 0.8s ease-out both;
+}
+
+@keyframes home-page-fade-in {
+ from { opacity: 0; }
+ to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ body.home-page {
+  animation: none;
+ }
+}
+
 .container {
  max-width: 100%;
  margin: 120px auto 40px;
@@ -278,7 +293,7 @@ font-style: italic;
 .project-text {
  flex: 2;
  position: sticky;
- top: 100px;
+ top: 120px;
  align-self: flex-start;
  max-height: calc(100vh - 120px);
  overflow-y: auto; /* or auto */
@@ -395,7 +410,7 @@ font-style: italic;
 
 .commission-index {
   position: sticky;
-  top: 85px;
+  top: 125px;
   align-self: start;
   max-height: calc(100vh - 105px);
   overflow-y: auto;
@@ -431,24 +446,54 @@ font-style: italic;
 .commission-index-nav {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 0px;
 }
 
 .commission-index-link {
   display: block;
+  width: 100%;
   max-width: 100%;
+  padding: 7px 0 8px;
+  border-bottom: 1px solid #4f57d3;
+  box-sizing: border-box;
   font-size: 14px;
-  line-height: 1.4em;
+  line-height: 1.3em;
+  white-space: normal;
+}
+
+.commission-index-link:first-child {
+  border-top: 1px solid #4f57d3;
+}
+
+.commission-index-link b,
+.commission-index-link small {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.commission-index-link small {
+  margin-top: 1px;
+}
+
+.commission-index-link small:empty {
+  display: none;
 }
 
 .commission-index-link:hover,
 .commission-index-link.is-active {
   color: #4f57d3;
   font-style: italic;
+  width: 100%;
+  white-space: normal;
+}
+
+.commission-index-link:hover b,
+.commission-index-link:hover small,
+.commission-index-link.is-active b,
+.commission-index-link.is-active small {
   background-color: #e1ff00;
-  width: max-content; 
-  white-space: nowrap; 
 }
 
 .commission-content {
@@ -838,58 +883,50 @@ body::after {
     display: none;
   }
 
-  /* 1. Center the entire section on the screen */
+  /* 1. Fill the mobile viewport with the slideshow */
   .mobile-slideshow-section {
-    display: flex; 
-    justify-content: center;
-    /* Change align-items to flex-start and add padding to lift it, 
-       OR keep center and use a negative transform */
-    align-items: center; 
-    height: 100dvh; /* Using 'dvh' accounts for mobile browser bars */
-    width: 100vw;
+    position: fixed;
+    inset: 0;
+    display: block;
     overflow: hidden;
-  /* OPTICAL CENTERING: 
-       Shift the entire slideshow up by 5% to clear the "heavy" bottom */
-    transform: translateY(-15%); 
+    box-sizing: border-box;
   }
 
-  /* 2. The slideshow container - This holds the 9:16 shape */
+  /* 2. Make the slideshow fill the section */
   .mobile-slideshow {
-    position: relative;
-    width: 75vw; /* Slightly narrower often looks more elegant */
-    max-width: 600px;
-    aspect-ratio: 3 / 4;
-    margin: 0 auto;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
     
     /* Ensure it stays above any background elements */
     z-index: 10; 
   }
 
-  /* 3. Ensure slides fill the 9:16 container perfectly */
+  .mobile-slideshow.is-rolling {
+    animation: mobile-slideshow-roll var(--mobile-roll-duration) linear infinite;
+  }
+
+  @keyframes mobile-slideshow-roll {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50%); }
+  }
+
+  /* 3. Show each image at full width and natural height */
   .slide {
-    position: absolute;
-    top: 0;
-    left: 0;
+    position: relative;
+    flex: 0 0 auto;
     width: 100%;
-    height: 100%;
-    display: none; 
     overflow: hidden;
-    animation: fadeIn 0.4s ease-in-out;
-  }
-
-  @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-  }
-
-  .slide.active {
-    display: block;
   }
 
   .slide img {
     width: 100%;
-    height: 100%;
-    object-fit: cover; /* Crops image to fill the 9:16 area without stretching */
+    height: auto;
+    object-fit: contain;
     display: block;
     -webkit-tap-highlight-color: transparent; /* Removes blue box from tap */
   }

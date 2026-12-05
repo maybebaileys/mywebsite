@@ -107,17 +107,74 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ===== Mobile Slideshow =====
-  const mobileSlides = document.querySelectorAll('.mobile-slideshow .slide');
-  if (mobileSlides.length > 0) {
-    let current = 0;
+  const mobileSlideshow = document.querySelector('.mobile-slideshow');
+  if (mobileSlideshow) {
+    const mobileSlides = [...mobileSlideshow.querySelectorAll('.slide')];
+    let initialized = false;
 
-    function showNextSlide() {
-      mobileSlides[current].classList.remove('active');
-      current = (current + 1) % mobileSlides.length;
-      mobileSlides[current].classList.add('active');
-    }
+    const initializeMobileSlideshow = () => {
+      if (initialized || !window.matchMedia('(max-width: 768px)').matches || mobileSlides.length < 2) {
+        return;
+      }
 
-    setInterval(showNextSlide, 3000);
+      initialized = true;
+      mobileSlides.forEach(slide => {
+        slide.classList.remove('active');
+        const image = slide.querySelector('img');
+        if (image) image.loading = 'eager';
+      });
+
+      mobileSlides.forEach(slide => {
+        const duplicate = slide.cloneNode(true);
+        duplicate.setAttribute('aria-hidden', 'true');
+        mobileSlideshow.appendChild(duplicate);
+      });
+
+      const images = [...mobileSlideshow.querySelectorAll('img')];
+      const updateRollDuration = () => {
+        const sequenceHeight = mobileSlides.reduce(
+          (height, slide) => height + slide.getBoundingClientRect().height,
+          0
+        );
+        if (sequenceHeight > 0) {
+          mobileSlideshow.style.setProperty('--mobile-roll-duration', `${sequenceHeight / 65}s`);
+        }
+      };
+
+      const startRolling = () => {
+        updateRollDuration();
+        mobileSlideshow.classList.add('is-rolling');
+        window.addEventListener('resize', updateRollDuration, { passive: true });
+      };
+
+      const pendingImages = images.filter(image => !image.complete);
+      images
+        .filter(image => image.complete && !image.naturalWidth)
+        .forEach(image => console.error(`Mobile slideshow image failed to load: ${image.src}`));
+
+      if (pendingImages.length === 0) {
+        startRolling();
+        return;
+      }
+
+      let remainingImages = pendingImages.length;
+      const onImageSettled = event => {
+        const image = event.currentTarget;
+        if (!image.naturalWidth) {
+          console.error(`Mobile slideshow image failed to load: ${image.src}`);
+        }
+        remainingImages -= 1;
+        if (remainingImages === 0) startRolling();
+      };
+
+      pendingImages.forEach(image => {
+        image.addEventListener('load', onImageSettled, { once: true });
+        image.addEventListener('error', onImageSettled, { once: true });
+      });
+    };
+
+    initializeMobileSlideshow();
+    window.addEventListener('resize', initializeMobileSlideshow, { passive: true });
   }
 
 // ===== Hamburger Nav =====
